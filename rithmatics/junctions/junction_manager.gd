@@ -1,13 +1,9 @@
 extends RefCounted
 class_name JunctionManager
 
-var junctions: Array[Junction] = []
 var debug_junctions: Array[Line2D] = []
 
 var debug_line_template: PackedScene = load("res://debug_line.tscn")
-
-func _init() -> void:
-	junctions = []
 
 func add_junctions(new_line: RithmaticLine, lines: Array[RithmaticLine]) -> void:
 	for line: RithmaticLine in lines:
@@ -15,23 +11,30 @@ func add_junctions(new_line: RithmaticLine, lines: Array[RithmaticLine]) -> void
 		for intersection: Vector2 in intersections:
 			var junction := Junction.new(intersection, new_line)
 			junction.add_line(line)
-			junctions.append(junction)
+			new_line.junctions.append(junction)
+			line.junctions.append(junction)
 
 func remove_junctions(removed_line: RithmaticLine) -> void:
-	var to_remove: Array[Junction] = []
-	for j: Junction in junctions:
-		j.remove_line(removed_line)
-		if not j.is_valid():
-			to_remove.append(j)
-	for r in to_remove:
-		junctions.erase(r)
+	for j: Junction in removed_line.junctions:
+		for other_line: RithmaticLine in j.lines:
+			if other_line != removed_line:
+				other_line.junctions.erase(j)
+	removed_line.junctions.clear()
 
-func debug_draw_junctions(parent: Node, color: Color) -> void:
+func all_junctions(lines: Array[RithmaticLine]) -> Array[Junction]:
+	var seen: Array[Junction] = []
+	for line: RithmaticLine in lines:
+		for j: Junction in line.junctions:
+			if not seen.has(j):
+				seen.append(j)
+	return seen
+
+func debug_draw_junctions(parent: Node, color: Color, lines: Array[RithmaticLine]) -> void:
 	for junc in debug_junctions:
 		junc.queue_free()
 	debug_junctions.clear()
 	
-	for junc: Junction in junctions:
+	for junc: Junction in all_junctions(lines):
 		var debug_line: Line2D = debug_line_template.instantiate()
 		parent.add_child(debug_line)
 		debug_junctions.append(debug_line)

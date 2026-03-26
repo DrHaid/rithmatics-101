@@ -4,6 +4,7 @@ class_name RithmaticLine
 signal dismiss_line(line: RithmaticLine)
 
 var data: RithmaticLineData = RithmaticLineData.new()
+var junctions: Array[Junction] = []
 
 var tween: Tween
 var debug: bool = false
@@ -40,7 +41,7 @@ func tween_dissolve_line(target: float, time: float) -> void:
 func _on_timer_timeout() -> void:
 	dismiss_line.emit(self)
 
-func update_line(new_data: RithmaticLineData) -> void:
+func update_data(new_data: RithmaticLineData) -> void:
 	data = new_data
 	timer.wait_time = data.dismiss_timeout
 	default_color = data.color

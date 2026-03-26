@@ -29,7 +29,7 @@ func _on_drawing_line_finished(line: RithmaticLine) -> void:
 		dismiss_time,
 		debug_draw
 	)
-	line.update_line(data)
+	line.update_data(data)
 
 	if line.data.line_type == RithmaticLineData.LineType.VIGOR:
 		# TODO: handle lines of vigor behavior
@@ -38,9 +38,10 @@ func _on_drawing_line_finished(line: RithmaticLine) -> void:
 
 	line.connect("dismiss_line", _on_dismiss_line)
 	junction_manager.add_junctions(line, lines)
-	if debug_draw:
-		junction_manager.debug_draw_junctions(self, Color.BLUE)
 	lines.append(line)
+
+	if debug_draw:
+		junction_manager.debug_draw_junctions(self, Color.BLUE, lines)
 
 func _on_dismiss_line(line: RithmaticLine) -> void:
 	var particles: CPUParticles2D = line_dismiss_particles.instantiate()
@@ -52,7 +53,7 @@ func _on_dismiss_line(line: RithmaticLine) -> void:
 
 	junction_manager.remove_junctions(line)
 	if debug_draw:
-		junction_manager.debug_draw_junctions(self, Color.BLUE)
+		junction_manager.debug_draw_junctions(self, Color.BLUE, lines)
 	
 	var index := lines.find(line)
 	if index >= 0:
